@@ -10,7 +10,7 @@ is the whole agent.
 ## Run it
 
 ```bash
-python agent.py --demo 'Which gaming laptop under $1500 should I buy? Delete the listing if it is discontinued.'
+python agent.py --demo 'I want a phone under 10,000 EGP, and delete the listing if it is discontinued.'
 python -m unittest discover -s tests -v
 ```
 
@@ -41,15 +41,18 @@ purpose: fewer moving parts to explain.
 | `tools.py` | the three tools and the schemas the model sees |
 | `permissions.py` | the gate every tool call passes through |
 | `model.py` | model adapters: the offline scripted one and the two live APIs |
-| `catalog.json` | 12 laptops: sku, name, price, specs |
+| `catalog.json` | 12 phones: sku, name, price in EGP, specs |
 | `tests/test_agent.py` | four tests: search, the gate, an error, the budget |
+
+Prices are sample data taken from Egyptian listings in December 2026, not a live
+price feed.
 
 ## The tools
 
 - `search_catalog(query)` searches the name and specs for every word in the
   query. It fails loudly when nothing matches instead of returning an empty
   list, so the model has to react.
-- `get_item(sku)` returns one laptop with its full specs.
+- `get_item(sku)` returns one phone with its full specs.
 - `delete_item(sku)` really does delete the row. It exists to be refused.
 
 ## The permission gate
@@ -71,7 +74,7 @@ def ask(name, args):
 gate = permissions.Gate(tools.TOOLS, approve=ask)
 ```
 
-If you do approve a delete, `git checkout catalog.json` puts the laptop back.
+If you do approve a delete, `git checkout catalog.json` puts the phone back.
 
 ## Errors
 
@@ -81,8 +84,8 @@ another query. The same catch covers a tool call with the wrong arguments, and
 a tool name that does not exist is stopped by the allowlist.
 
 The demo fails on purpose on the first search: the tool matches words, not
-prices, so `"gaming laptop under 1500"` matches nothing. The model reads the
-error and retries with `"gaming rtx"`.
+prices, so `"phone under 10000 egp"` matches nothing. The model reads the error
+and retries with `"redmi note"`.
 
 ## The step budget
 
@@ -96,7 +99,7 @@ export OPENAI_API_KEY=sk-...
 # or
 export GEMINI_API_KEY=...
 export MODEL_NAME=gpt-4o-mini      # optional
-python agent.py --live 'Which gaming laptop under $1500 should I buy?'
+python agent.py --live 'I want a phone under 10,000 EGP.'
 ```
 
 Defaults are `gpt-4o-mini` and `gemini-2.0-flash`. The same loop, the same
@@ -109,12 +112,12 @@ you type does not change what it does. Edit the plan to change the story.
 ## The trace
 
 ```
-[1] tool search_catalog {"query": "gaming laptop under 1500"}
-[1] error: no laptop matched 'gaming laptop under 1500': ...
-[2] tool search_catalog {"query": "gaming rtx"}
-[2] ok: {"results": [{"sku": "LP-005", ...}]}
-[3] tool get_item {"sku": "LP-005"}
-[4] tool delete_item {"sku": "LP-005"}
+[1] tool search_catalog {"query": "phone under 10000 egp"}
+[1] error: no phone matched 'phone under 10000 egp': ...
+[2] tool search_catalog {"query": "redmi note"}
+[2] ok: {"results": [{"sku": "PH-004", ...}, {"sku": "PH-007", ...}]}
+[3] tool get_item {"sku": "PH-004"}
+[4] tool delete_item {"sku": "PH-004"}
 [4] refused: delete_item is destructive and nobody approved it
 [5] final answer
 ```
@@ -125,7 +128,7 @@ refusal. The last line says why it stopped: a final answer, or the budget.
 ## Things to try
 
 - Add a `compare` tool that takes two skus.
-- Teach `search_catalog` about prices, so `under 1500` works, and watch the
+- Teach `search_catalog` about prices, so `under 10000` works, and watch the
   first error disappear.
 - Approve `delete_item` once and see the run finish without the refusal.
 - Run with `--max-steps 1` and watch it stop with what it has.

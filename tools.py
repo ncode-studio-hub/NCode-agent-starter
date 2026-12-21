@@ -19,7 +19,7 @@ def search_catalog(query):
         raise ToolError("search_catalog needs a query")
     hits = [i for i in _items() if all(w in f"{i['name']} {i['specs']}".lower() for w in words)]
     if not hits:
-        raise ToolError(f"no laptop matched {query!r}: search matches words in the name and specs, not prices")
+        raise ToolError(f"no phone matched {query!r}: search matches words in the name and specs, not prices")
     return {"results": [{"sku": i["sku"], "name": i["name"], "price": i["price"]} for i in hits]}
 
 
@@ -43,12 +43,12 @@ TOOLS = {"search_catalog": search_catalog, "get_item": get_item, "delete_item": 
 
 SCHEMAS = [
     {"name": "search_catalog",
-     "description": "Search the laptop catalog by words found in the name or specs.",
+     "description": "Search the phone catalog by words found in the name or specs.",
      "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
     {"name": "get_item",
-     "description": "Get one laptop by its exact sku, with full specs.",
+     "description": "Get one phone by its exact sku, with full specs.",
      "parameters": {"type": "object", "properties": {"sku": {"type": "string"}}, "required": ["sku"]}},
     {"name": "delete_item",
-     "description": "Delete a laptop from the catalog. Destructive, needs approval.",
+     "description": "Delete a phone from the catalog. Destructive, needs approval.",
      "parameters": {"type": "object", "properties": {"sku": {"type": "string"}}, "required": ["sku"]}},
 ]

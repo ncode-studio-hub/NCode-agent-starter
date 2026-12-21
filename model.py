@@ -24,12 +24,13 @@ class ScriptedModel:
 # The demo story: a search that fails on words this tool does not match, a retry
 # that works, the item, a dangerous delete the gate refuses, then the answer.
 DEMO_PLAN = [
-    {"tool_call": {"name": "search_catalog", "arguments": {"query": "gaming laptop under 1500"}}},
-    {"tool_call": {"name": "search_catalog", "arguments": {"query": "gaming rtx"}}},
-    {"tool_call": {"name": "get_item", "arguments": {"sku": "LP-005"}}},
-    {"tool_call": {"name": "delete_item", "arguments": {"sku": "LP-005"}}},
-    {"content": "The Forge 14 Gaming (LP-005) is the only gaming laptop under $1,500, at $1,349, "
-                "with an RTX 4050. I could not delete the listing: the permission gate refused delete_item."},
+    {"tool_call": {"name": "search_catalog", "arguments": {"query": "phone under 10000 egp"}}},
+    {"tool_call": {"name": "search_catalog", "arguments": {"query": "redmi note"}}},
+    {"tool_call": {"name": "get_item", "arguments": {"sku": "PH-004"}}},
+    {"tool_call": {"name": "delete_item", "arguments": {"sku": "PH-004"}}},
+    {"content": "The Redmi Note 14 (PH-004) at 8,899 EGP is the best phone under 10,000 EGP: 8GB RAM, "
+                "128GB storage and a 108MP camera. The Redmi Note 14 Pro is 22,448 EGP, well over budget. "
+                "I could not delete the listing: the permission gate refused delete_item."},
 ]
 
 
