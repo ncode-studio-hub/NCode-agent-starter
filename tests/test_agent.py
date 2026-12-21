@@ -35,15 +35,15 @@ class AgentTest(unittest.TestCase):
         agent.trace = lambda text: None  # keep the test output clean
 
     def test_search_returns_results(self):
-        found = tools.search_catalog("gaming rtx")
-        self.assertEqual([r["sku"] for r in found["results"]], ["LP-005", "LP-006", "LP-007"])
+        found = tools.search_catalog("redmi note")
+        self.assertEqual([r["sku"] for r in found["results"]], ["PH-004", "PH-007"])
 
     def test_gate_blocks_delete_and_the_tool_never_runs(self):
         ran = []
         real = tools.TOOLS["delete_item"]
         tools.TOOLS["delete_item"] = lambda sku: ran.append(sku)
         try:
-            answer, llm = run([call("delete_item", sku="LP-005"), {"content": "gave up"}])
+            answer, llm = run([call("delete_item", sku="PH-004"), {"content": "gave up"}])
         finally:
             tools.TOOLS["delete_item"] = real
         self.assertEqual(ran, [])
@@ -51,13 +51,13 @@ class AgentTest(unittest.TestCase):
         self.assertTrue(json.loads(llm.last["content"])["refused"])
 
     def test_tool_error_is_returned_into_the_loop(self):
-        answer, llm = run([call("search_catalog", query="quantum laptop"), {"content": "retried"}])
+        answer, llm = run([call("search_catalog", query="quantum phone"), {"content": "retried"}])
         self.assertEqual(answer, "retried")
         self.assertFalse(json.loads(llm.last["content"])["ok"])
-        self.assertIn("no laptop matched", json.loads(llm.last["content"])["error"])
+        self.assertIn("no phone matched", json.loads(llm.last["content"])["error"])
 
     def test_step_budget_stops_the_loop(self):
-        answer, llm = run([call("search_catalog", query="gaming rtx")] * 10, max_steps=3)
+        answer, llm = run([call("search_catalog", query="redmi note")] * 10, max_steps=3)
         self.assertIn("Stopped after 3 steps", answer)
         self.assertEqual(len(llm.plan), 7)  # 3 ran, 7 left in the script
 
